@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>RIC'ODÉCOR AUDIO CONTROL</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#657084;--gold:#b58b3b;--line:#dce2ea;--green:#16834a;--orange:#b7791f;--red:#c43d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#111827;color:#fff;padding:18px 16px;border-bottom:4px solid var(--gold)}header h1{font-size:20px;margin:0}header p{margin:5px 0 0;color:#d1d5db;font-size:13px}
+main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 2px 8px #18243a0a}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd3df;border-radius:9px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:68px}button{border:0;border-radius:9px;padding:11px 14px;background:#172033;color:white;font-weight:650;font-size:14px;cursor:pointer}button.secondary{background:#e8edf4;color:#172033}button.gold{background:var(--gold);color:#111827}button.danger{background:#a83232}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hint{font-size:12px;color:var(--muted);line-height:1.45}.statrow{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#f0f3f7;border-radius:9px;padding:9px 12px;font-size:13px}.stat b{display:block;font-size:18px;color:var(--ink)}
+#mapWrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fafcff;padding:8px}
+svg{display:block;width:100%;min-width:320px;height:auto;touch-action:manipulation}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:9px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted)}
+.notice{border-left:4px solid var(--gold);padding:9px 11px;background:#fbf7ee;font-size:13px;line-height:1.45}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header h1{font-size:18px}}
+@media print{body{background:white}header{background:white;color:#111;border-bottom:2px solid #999}header p{color:#444}main{display:block;max-width:none;padding:0}.card{box-shadow:none;break-inside:avoid;margin:10px 0}.actions,.no-print{display:none!important}#mapWrap{overflow:visible}svg{min-width:0}}
+</style>
+</head>
+<body>
+<header><h1>RIC'ODÉCOR AUDIO CONTROL</h1><p>Contrôle de couverture sonore et d'intelligibilité — mode local hors connexion</p></header>
+<main>
+<section class="card">
+<h2>1. Informations de l'inspection</h2>
+<div class="grid">
+<div><label>Nom du site / place publique</label><input id="site" placeholder="Ex. Place du marché"></div>
+<div><label>Client / responsable</label><input id="client" placeholder="Nom du responsable"></div>
+<div><label>Date</label><input id="date" type="date"></div>
+<div><label>Longueur de la place (m) — 100 à 300</label><input id="length" type="number" min="100" max="300" step="1" value="200"></div>
+<div><label>Largeur de la place (m)</label><input id="width" type="number" min="10" max="300" step="1" value="100"></div>
+<div><label>Nombre de haut-parleurs (5 à 10)</label><input id="speakerCount" type="number" min="5" max="10" step="1" value="6"></div>
+</div>
+<div class="actions no-print"><button class="gold" id="build">Créer / actualiser le plan</button><button class="secondary" id="save">Enregistrer sur ce téléphone</button></div>
+<p class="hint">La longueur est réglée entre 100 et 300 mètres. La largeur est un champ distinct, car elle n'a pas encore été précisée. Le plan est proportionnel et schématique ; il ne remplace pas un relevé topographique.</p>
+</section>
+
+<section class="card">
+<h2>2. Plan rectangulaire et points de contrôle</h2>
+<div class="statrow"><div class="stat">Longueur<b id="sLength">200 m</b></div><div class="stat">Largeur<b id="sWidth">100 m</b></div><div class="stat">Haut-parleurs<b id="sSpeakers">6</b></div><div class="stat">Points de mesure<b id="sPoints">25</b></div></div>
+<div id="mapWrap"><svg id="map" viewBox="0 0 700 420" role="img" aria-label="Plan rectangulaire de la place"></svg></div>
+<div class="legend"><span><i class="dot" style="background:#2563eb"></i>Haut-parleur</span><span><i class="dot" style="background:#64748b"></i>Point de mesure non testé</span><span><i class="dot" style="background:#16834a"></i>Test vocal clair</span><span><i class="dot" style="background:#b7791f"></i>Partiellement compris</span><span><i class="dot" style="background:#c43d3d"></i>Non compris</span></div>
+<div class="actions no-print"><button id="addGrid" class="secondary">Créer 25 points de mesure</button><button id="clearPoints" class="secondary">Effacer les points de mesure</button></div>
+<p class="hint">Touchez un point de mesure sur le plan pour saisir son résultat. Touchez un haut-parleur pour modifier son emplacement. Le plan est un outil de repérage local, sans GPS obligatoire.</p>
+</section>
+
+<section class="card">
+<h2>3. Enregistrer une mesure</h2>
+<div class="grid">
+<div><label>Point de mesure</label><select id="pointSelect"></select></div>
+<div><label>Niveau mesuré (dB(A))</label><input id="db" type="number" min="0" max="150" step="0.1" placeholder="Ex. 72.5"></div>
+<div><label>Bruit ambiant (dB(A))</label><input id="ambient" type="number" min="0" max="150" step="0.1" placeholder="Ex. 58"></div>
+<div><label>Compréhension de l'annonce</label><select id="speech"><option value="untested">Non testé</option><option value="clear">Clairement comprise</option><option value="partial">Partiellement comprise</option><option value="poor">Non comprise</option></select></div>
+</div>
+<div><label>Notes / mots entendus / conditions</label><textarea id="notes" placeholder="Ex. vent fort, circulation, annonce répétée..."></textarea></div>
+<div class="actions no-print"><button class="gold" id="record">Enregistrer le résultat du point</button></div>
+<div class="notice" style="margin-top:12px"><b>Important :</b> le téléphone mesure le niveau sonore à l'endroit où il se trouve. La compréhension doit être vérifiée par une personne qui écoute et répète le message. Cette application ne calcule pas un indice STI/STIPA certifié.</div>
+</section>
+
+<section class="card">
+<h2>4. Résultats des points de mesure</h2>
+<div style="overflow:auto"><table><thead><tr><th>Point</th><th>dB(A)</th><th>Bruit ambiant</th><th>Annonce</th><th>Notes</th></tr></thead><tbody id="results"><tr><td colspan="5">Aucune mesure enregistrée.</td></tr></tbody></table></div>
+</section>
+
+<section class="card">
+<h2>5. Conclusion et rapport PDF</h2>
+<div class="grid">
+<div><label>Conclusion générale</label><select id="conclusion"><option>Contrôle à compléter</option><option>Couverture vocale satisfaisante aux points testés</option><option>Améliorations nécessaires dans certaines zones</option><option>Couverture vocale insuffisante aux points testés</option></select></div>
+<div><label>Recommandations</label><textarea id="recommend" placeholder="Ex. réorienter un haut-parleur, vérifier le câblage..."></textarea></div>
+</div>
+<div class="actions no-print"><button class="gold" id="pdf">Imprimer / enregistrer le rapport PDF</button><button class="secondary" id="export">Exporter les données JSON</button><button class="danger" id="reset">Effacer le projet de ce téléphone</button></div>
+<p class="hint">Pour obtenir un PDF sur Android : choisissez « Enregistrer au format PDF » dans la fenêtre d'impression. Aucun serveur ni connexion Internet n'est utilisé.</p>
+</section>
+</main>
+<script src="app.js"></script>
+</body></html>

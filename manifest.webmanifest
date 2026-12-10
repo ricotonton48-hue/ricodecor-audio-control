@@ -1,0 +1,10 @@
+{
+  "name": "RIC'ODÉCOR AUDIO CONTROL",
+  "short_name": "AUDIO CONTROL",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#111827",
+  "lang": "fr",
+  "description": "Contrôle acoustique hors connexion des sonorisations publiques."
+}
